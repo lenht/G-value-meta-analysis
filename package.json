@@ -1,0 +1,8 @@
+{
+  "name": "g-value-meta-analysis",
+  "private": true,
+  "description": "Interactive meta-analysis of Cavendish-type measurements of the gravitational constant (static site, no build step).",
+  "scripts": {
+    "test": "node tests/run.js"
+  }
+}

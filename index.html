@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>G-value Meta-Analysis — Composition dependence of the gravitational constant</title>
+  <meta name="description" content="Interactive meta-analysis of Cavendish-type measurements of the gravitational constant G, testing for composition dependence with Kendall's rank correlation, range-based p-values and comparative likelihoods." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400..700;1,400..700&family=Source+Sans+3:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/site.css" />
+
+  <!-- MathJax (STIX-Web output, to match the STIX Two body text) -->
+  <script>
+    MathJax = {
+      output: { font: "STIX-Web" },
+      tex: {
+        inlineMath:  [['\\(', '\\)']],
+        displayMath: [['\\[', '\\]']],
+        tags: 'none'
+      },
+      options: { skipHtmlTags: ['script','noscript','style','textarea','pre'] },
+      startup: { typeset: false }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" id="MathJax-script" async></script>
+</head>
+
+<body>
+
+  <!-- MASTHEAD -->
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="brand" href="#top">
+        <svg class="brand-mark" viewBox="0 0 26 14" aria-hidden="true"><line x1="3" y1="7" x2="23" y2="7"/><circle class="m-pred" cx="8" cy="7" r="3.6"/><circle class="m-obs" cx="19" cy="7" r="3.2"/></svg>
+        G-value Meta-Analysis
+      </a>
+      <nav class="masthead-nav" aria-label="Sections">
+        <a href="#dashboard">Analysis</a>
+        <a href="#method">Methods</a>
+        <a href="#sources">Data &amp; sources</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page" id="top">
+
+    <!-- TITLE BLOCK -->
+    <div class="title-block">
+      <div class="kicker">Interactive supplement</div>
+      <h1>Composition Dependence of the Gravitational Constant</h1>
+      <p class="subtitle">A live meta-analysis of two centuries of G measurements</p>
+      <div class="ornament" aria-hidden="true">
+        <svg viewBox="0 0 30 14"><line x1="3" y1="7" x2="27" y2="7"/><circle class="m-pred" cx="9" cy="7" r="3.8"/><circle class="m-obs" cx="21" cy="7" r="3.2"/></svg>
+      </div>
+      <p class="source-line">
+        Based on <a href="https://www.researchgate.net/profile/Sky-Darmos" target="_blank" rel="noopener noreferrer">Sky Darmos</a> (2022–2026),
+        <cite>Evidence for composition-dependent gravity from Cavendish experiments</cite>
+      </p>
+    </div>
+
+    <!-- ABSTRACT -->
+    <section class="abstract" aria-labelledby="abstract-label">
+      <div class="abstract-label" id="abstract-label">Abstract</div>
+      <p>
+        Many measurements of the gravitational constant have been conducted
+        over the last 200 years using different source and test mass
+        compositions. If the gravitational constant is composition-dependent,
+        as predicted by SPD-chromogravity, then the measured values should
+        correlate with the predicted values when sorted by material composition.
+      </p>
+      <p>
+        This page lets you select which measurements enter the meta-analysis,
+        apply quality filters, and see how Kendall's \(\tau_b^+\), its p-value,
+        the Fisher-combined range-based p-value and the joint comparative
+        likelihood against the CODATA value change in real time. The figure
+        updates as measurements are toggled on or off.
+      </p>
+      <p class="units">
+        All G-values are in units of \(10^{-11}\ \text{m}^3\,\text{kg}^{-1}\,\text{s}^{-2}\).
+      </p>
+    </section>
+
+    <nav class="contents" aria-label="Contents">
+      <a href="#dashboard"><span class="num">1</span>Interactive analysis</a>
+      <a href="#measurements"><span class="num">1.1</span>Individual measurements</a>
+      <a href="#method"><span class="num">2</span>Methods</a>
+      <a href="#sources"><span class="num">3</span>Data &amp; sources</a>
+    </nav>
+
+    <!-- 1. INTERACTIVE ANALYSIS -->
+    <section class="section" id="dashboard">
+      <div class="section-head">
+        <span class="section-num">1</span>
+        <h2>Interactive analysis</h2>
+      </div>
+
+      <div class="meta-dashboard">
+
+        <!-- LEFT — sticky: figure, statistics, filters -->
+        <div class="meta-left">
+
+          <div>
+            <div class="figure-label">Composition dependence of big-G</div>
+            <div class="chart-container">
+              <div class="chart-header">
+                Predicted vs observed, sorted by predicted value
+                <div class="chart-legend" id="chart-legend"></div>
+                <div class="chart-mode" role="group" aria-label="Chart view">
+                  <button type="button" class="mode-btn active" id="mode-gap" aria-pressed="true">Gap view</button>
+                  <button type="button" class="mode-btn" id="mode-res" aria-pressed="false">Residual view</button>
+                </div>
+              </div>
+              <canvas id="meta-canvas" role="img" aria-label="Chart of predicted and observed G-values for the selected measurements, sorted by predicted value"></canvas>
+              <p class="chart-note" id="chart-note"></p>
+            </div>
+          </div>
+
+          <div>
+            <div class="meta-panel-label">Live statistics</div>
+            <div class="meta-stats-grid">
+              <div class="meta-stat">
+                <div class="meta-stat-label">Measurements (n)</div>
+                <div class="meta-stat-val" id="s-n">—</div>
+              </div>
+              <div class="meta-stat">
+                <div class="meta-stat-label">Kendall's τ-b+</div>
+                <div class="meta-stat-val" id="s-tau">—</div>
+              </div>
+              <div class="meta-stat">
+                <div class="meta-stat-label">z-score</div>
+                <div class="meta-stat-val" id="s-z">—</div>
+              </div>
+              <div class="meta-stat">
+                <div class="meta-stat-label">p-value (right-tailed)</div>
+                <div class="meta-stat-val" id="s-p">—</div>
+              </div>
+              <div class="meta-stat">
+                <div class="meta-stat-label">Odds against chance</div>
+                <div class="meta-stat-val" id="s-odds">—</div>
+              </div>
+              <div class="meta-stat">
+                <div class="meta-stat-label">Concordant – Discordant</div>
+                <div class="meta-stat-val" id="s-cd">—</div>
+              </div>
+              <div class="meta-stat">
+                <div class="meta-stat-label">Average SPD agreement</div>
+                <div class="meta-stat-val" id="s-avg-spd">—</div>
+              </div>
+              <div class="meta-stat">
+                <div class="meta-stat-label">Average GR agreement</div>
+                <div class="meta-stat-val" id="s-avg-gr">—</div>
+              </div>
+              <div class="meta-stat">
+                <div class="meta-stat-label">SPD agrees within margins of error</div>
+                <div class="meta-stat-val" id="s-within-spd">—</div>
+              </div>
+              <div class="meta-stat">
+                <div class="meta-stat-label">GR agrees within margins of error</div>
+                <div class="meta-stat-val" id="s-within-gr">—</div>
+              </div>
+              <div class="meta-stat" style="grid-column: 1 / -1;">
+                <div class="meta-stat-label">Ties (pred / obs)</div>
+                <div class="meta-stat-val" id="s-ties">—</div>
+              </div>
+              <div class="meta-stat" style="grid-column: 1 / -1;">
+                <div class="meta-stat-label">Standard τ-b (joint ties dropped), for comparison</div>
+                <div class="meta-stat-val" id="s-tau-std" style="font-size:14px;">—</div>
+              </div>
+              <div class="meta-stat" style="grid-column: 1 / -1;">
+                <div class="meta-stat-label">Observed hierarchy (A = lowest predicted)</div>
+                <div class="meta-stat-val" id="s-seq" style="font-size:13px; letter-spacing:0.08em;">—</div>
+              </div>
+              <div class="meta-stat meta-stat-headline" style="grid-column: 1 / -1;">
+                <div class="meta-stat-label">Fisher-combined p (range-based, agreement in value)</div>
+                <div class="meta-stat-val" id="s-p-fisher" style="font-size:14px;">—</div>
+              </div>
+              <div class="meta-stat meta-stat-headline" style="grid-column: 1 / -1;">
+                <div class="meta-stat-label">Joint comparative likelihood (GR vs. SPD): L = 1/(1+ΠI)</div>
+                <div class="meta-stat-val" id="s-p-fisher-comp" style="font-size:14px;">—</div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="meta-panel-label">Quick filters — click to exclude</div>
+            <div class="filter-btns" id="filter-btns"></div>
+          </div>
+
+        </div><!-- /.meta-left -->
+
+        <!-- RIGHT — scrollable measurement list -->
+        <div class="meta-right">
+          <h3 id="measurements">1.1 Individual measurements</h3>
+          <p class="section-note">
+            Click a row to include or exclude it. Click ▼ for details.
+            Click a category name to fold it away; “Select all / Deselect all”
+            toggles a whole category.
+          </p>
+          <div class="meas-list-tools">
+            <button type="button" class="meas-tool-btn" id="expand-all">Expand all</button>
+            <button type="button" class="meas-tool-btn" id="collapse-all">Collapse all</button>
+          </div>
+          <div id="meas-lists"></div>
+        </div><!-- /.meta-right -->
+
+      </div><!-- /.meta-dashboard -->
+    </section>
+
+    <!-- 2. METHODS -->
+    <section class="section" id="method">
+      <div class="section-head">
+        <span class="section-num">2</span>
+        <h2>Methods</h2>
+      </div>
+      <div class="article">
+            <h4>Kendall's τ<sub>b</sub><sup>+</sup> rank correlation</h4>
+
+            <p class="section-note">
+              To test whether the measured G-values correlate with the predicted
+              values, we use a modified Kendall's \(\tau_b\) — a rank-correlation
+              coefficient that counts concordant pairs (both predicted and
+              observed agree on ordering) minus discordant pairs, normalised by
+              the total pairs corrected for ties. We call our variant
+              \(\tau_b^+\) to flag one deliberate departure from the standard
+              convention, explained below.
+            </p>
+
+            <div class="formula-box mj">
+              \[
+                \tau_b^+ = \frac{C - D + T_{XY}}{\sqrt{(C + D + T_X + T_{XY}) \times (C + D + T_Y + T_{XY})}}
+              \]
+            </div>
+
+            <p class="section-note">
+              Significance testing does <strong>not</strong> use \(\tau_b^+\)
+              directly. Its exact asymptotic variance under this particular tie
+              structure has no clean closed form, and deriving one honestly
+              would be genuinely messy and complicated, without
+              being any more trustworthy than the alternative below. Instead we
+              get a p-value using the simple, well-known variance
+              of tau-a (exact when there are no ties) applied to a deliberately
+              restrained stand-in value: the <strong>next higher tau-a</strong>.
+            </p>
+
+            <p class="section-note">
+              Only the \(T = T_X + T_Y\) exclusive ties are still "ambiguous"
+              here — joint ties (\(T_{XY}\)) are already counted in the
+              numerator above, so they play no part in this step. Each exclusive tied
+              pair could in principle have gone concordant or discordant; we
+              search over every way the group of \(T\) ties could have shifted
+              the numerator, and take the smallest shift whose resulting tau-a
+              value is still strictly greater than \(\tau_b^+\):
+            </p>
+
+            <div class="formula-box small-formula mj">
+              \[
+                \tau_a^{\text{next}} \;=\; \min_{k} \left\{ \frac{S+k}{P} \; : \; \frac{S+k}{P} > \tau_b^+ \right\}, \quad k \in \{-T,\, -T+2,\, \dots,\, T-2,\, T\}
+              \]
+            </div>
+
+            <p class="section-note">
+              where \(S = C - D + T_{XY}\). That value is then used with the simple
+              tau-a standard deviation:
+            </p>
+
+            <div class="formula-box small-formula mj">
+              \[
+                z = \frac{\tau_a^{\text{next}}}{\sqrt{\dfrac{2(2n+5)}{9n(n-1)}}}
+              \]
+            </div>
+
+            <p class="section-note">
+              Why this choice: \(\tau_a^{\text{next}}\) is the
+              <em>nearest</em> attainable tie-free value above
+              \(\tau_b^+\), not the maximum \((S+T)/P\), which would
+              assume every exclusive tie had gone in the favourable
+              direction and is the most flattering value available. It
+              therefore sits between the two: slightly more favourable than
+              plugging \(\tau_b^+\) into the formula directly, and
+              noticeably less favourable than the maximum. For the paper's 19
+              measurements, for example, \(z\) is 4.12 using
+              \(\tau_b^+\) directly, 4.16 using \(\tau_a^{\text{next}}\),
+              and 4.30 using the maximum. When there are no exclusive ties
+              (\(T=0\)), \(\tau_a^{\text{next}} = \tau_b^+\) and this
+              reduces to the direct formula. The page shows both values side
+              by side ("τ-b+: … / τ-a: …") whenever they differ, so the
+              number actually feeding \(z\) is never hidden.
+            </p>
+
+            <p class="section-note">
+              <strong>How the p-value is computed.</strong> The p-value is the
+              right tail of the standard normal distribution — the probability
+              that a standard normal variable exceeds \(z\):
+            </p>
+
+            <div class="formula-box small-formula mj">
+              \[
+                p = P(Z > z) = 1 - \Phi(z) = \tfrac{1}{2}\,\operatorname{erfc}\!\left(\frac{z}{\sqrt{2}}\right)
+              \]
+            </div>
+
+            <p class="section-note">
+              The page evaluates this tail directly, with no lookup table and no
+              approximating polynomial, using two exact expansions, each in the
+              range where it is numerically safe. Both use the standard normal
+              density \(\varphi(z) = e^{-z^2/2}/\sqrt{2\pi}\). For
+              \(0 \le z < 2.5\) it sums the Taylor series of the cumulative
+              distribution function:
+            </p>
+
+            <div class="formula-box small-formula mj">
+              \[
+                p = \frac{1}{2} - \varphi(z) \sum_{n=0}^{\infty} \frac{z^{2n+1}}{(2n+1)!!}
+              \]
+            </div>
+
+            <p class="section-note">
+              where \((2n+1)!! = 1 \cdot 3 \cdot 5 \cdots (2n+1)\). For
+              \(z \ge 2.5\) it uses the continued-fraction expansion of the
+              tail, evaluated with the modified Lentz algorithm until it stops
+              changing in double precision:
+            </p>
+
+            <div class="formula-box small-formula mj">
+              \[
+                p = \cfrac{\varphi(z)}{z + \cfrac{1}{z + \cfrac{2}{z + \cfrac{3}{z + \cdots}}}}
+              \]
+            </div>
+
+            <p class="section-note">
+              Negative \(z\) uses \(P(Z > -a) = 1 - P(Z > a)\). Because the tail
+              is computed directly rather than as \(1 - \Phi(z)\) on a number
+              already close to 1, very small p-values keep full relative
+              precision: the result agrees with high-precision reference calculations
+              to better than \(10^{-12}\) in relative terms for every \(z\) tested. We avoid the common
+              polynomial shortcut for the normal distribution (Abramowitz &amp;
+              Stegun, formula 26.2.17), because it only guarantees an
+              <em>absolute</em> error of \(7.5\times10^{-8}\), which is too coarse
+              for p-values this small. The odds shown are simply
+              \(1/p\), rounded to the nearest whole number; odds above
+              \(10^{15}\) are shown in scientific notation, because a
+              double-precision number cannot carry more digits than that.
+              P-values are displayed in scientific notation to three
+              significant digits however small they are. Only a value too small
+              for a computer to store, below about \(10^{-300}\), is shown as
+              "&lt; 10<sup>−300</sup>".
+            </p>
+
+            <div class="legend-box">
+              <p>\(C\) = number of concordant pairs, <em>excluding</em> joint ties — those are counted separately as \(T_{XY}\) (see below)</p>
+              <p>\(D\) = number of discordant pairs — pairs where the ordering disagrees</p>
+              <p>\(T_X\) = pairs tied on predicted value only &nbsp;·&nbsp; \(T_Y\) = pairs tied on observed value only</p>
+              <p>\(T_{XY}\) = "joint ties" — pairs tied on <em>both</em> predicted and observed value</p>
+              <p>\(S = C - D + T_{XY}\) &nbsp;·&nbsp; \(P\) = total pairs \(= C+D+T_X+T_Y+T_{XY} = n(n-1)/2\)</p>
+              <p>\(n\) = number of selected measurements</p>
+              <p>The p-value is the right tail of the standard normal distribution at \(z\), computed exactly (see above).
+                 Ties arise from measurement uncertainty, not from fundamental degeneracy.</p>
+              <p><strong>On \(\tau_b^+\) vs. standard \(\tau_b\):</strong> standard
+                 tau-b drops a pair tied on <em>both</em> predicted and observed
+                 value entirely — it contributes to neither \(C\), \(D\), \(T_X\),
+                 nor \(T_Y\). Here, such a "joint tie" is instead counted as
+                 concordant: it is tallied as \(T_{XY}\), which is added to the
+                 numerator and to both factors of the denominator, while \(C\),
+                 \(T_X\) and \(T_Y\) stay pure — \(C\) excludes joint ties, and
+                 \(T_X\), \(T_Y\) are exclusive tie-counts, unaffected. (The
+                 dashboard's "Concordant" figure is \(C + T_{XY}\).) Two different
+                 experiments independently landing on the same predicted
+                 <em>and</em> observed value is treated as supporting evidence,
+                 not as an uninformative pair. Keeping \(T_{XY}\) out of \(T_X\)
+                 and \(T_Y\) (rather than also inflating them) keeps the
+                 denominator large enough that perfect agreement can never push
+                 \(\tau_b^+\) above 1. This affects no pair in the default selection. When the SD ≥ 0.01 filter is turned off, two joint-tied pairs appear: De Boer (1987) &amp; Lamporesi (2008), and Goldblum (1987) &amp; Ritter (1990).</p>
+              <p><strong>Standard \(\tau_b\) for comparison:</strong> the
+                 dashboard also shows standard \(\tau_b\), with the joint ties
+                 dropped, and its own \(z\)-score and p-value. The p-value
+                 follows the same "next higher \(\tau_a\)" procedure as above,
+                 except that the joint-tied pairs count as ambiguous too
+                 (\(T = T_X + T_Y + T_{XY}\)).</p>
+            </div>
+
+            <h4>A second, independent check: agreement in value</h4>
+
+            <p class="section-note">
+              Separately from the rank-correlation test above, each measurement
+              also carries its own p-value from a different method: for a given
+              predicted value, count how many possible observed values — at the
+              same decimal precision as the actual observation, across the
+              6.666–6.676 null range used throughout this dataset — agree with
+              the prediction at least as well as the actual observation does,
+              then divide by the total count of possible values in that range.
+            </p>
+
+            <p class="section-note">
+              Two details make this exact. First, the observation's precision
+              is the number of decimals as it is written, so a trailing zero
+              counts (6.67520 has five decimals, 6.670 has three), and the
+              possible values are every number of that precision between 6.666
+              and 6.676 inclusive. Second, the prediction is first rounded
+              half-up to that same precision, and a possible value counts as
+              agreeing when its distance from the rounded prediction is no
+              larger than the observation's own distance. Example: Heyl (1942)
+              measured 6.672 against a prediction of 6.671185, which rounds to
+              6.671; the observation is 0.001 away, so 6.670, 6.671 and 6.672
+              all agree at least as well, giving 3 of the 11 possible values
+              (p = 3/11).
+            </p>
+
+            <p class="section-note">
+              The measure is not defined for observations falling outside the
+              6.666–6.676 range, so not every measurement has one.
+            </p>
+
+            <p class="section-note">
+              There are actually two different, independent quantities computed
+              per measurement, and it matters what each one is compared against:
+            </p>
+
+            <div class="legend-box">
+              <p><strong>Range-based p-value</strong> (above) — null hypothesis: big-G could be
+                 <em>any</em> value at all ("no-pattern" null). It only asks how
+                 unusual the observed value is among all possible values in the
+                 6.666–6.676 range, independent of any specific rival theory.</p>
+              <p><strong>Comparative likelihood</strong> — not a p-value. It weighs SPD against the
+                 <em>predecessor theory</em>, i.e. Newtonian/GR gravity, using the CODATA-recommended
+                 value \(G_{\mathrm{GR}} = 6.6743 \pm 0.00015\). It asks how much
+                 more likely the observation is under SPD than under GR, rather than how
+                 unusual it is in the abstract: it is the probability that the observation
+                 came from GR rather than SPD if the two were equally likely beforehand.</p>
+            </div>
+
+            <p class="section-note">
+              The comparative likelihood is obtained by computing a chi-square value for
+              each theory's prediction against the same observation, where
+              \(\sigma_{\mathrm{pred,\,theory}}\) is the uncertainty of that
+              theory's predicted value. For SPD it is always
+              \(\pm 0.000228\), whatever the composition; for GR it is the
+              \(\pm 0.00015\) of the CODATA value above:
+            </p>
+
+            <div class="formula-box small-formula mj">
+              \[
+                \chi^2_{\mathrm{theory}} = \frac{(G_{\mathrm{obs}} - G_{\mathrm{pred,\,theory}})^2}{\sigma_{\mathrm{obs}}^2 + \sigma_{\mathrm{pred,\,theory}}^2}
+              \]
+            </div>
+
+            <p class="section-note">
+              then converting the difference between the two chi-square values into a
+              likelihood ratio, the "improvement" \(I\) of SPD over GR, and from that into the comparative likelihood \(L\):
+            </p>
+
+            <div class="formula-box small-formula mj">
+              \[
+                I = \exp\!\left(\frac{\chi^2_{\mathrm{GR}} - \chi^2_{\mathrm{SPD}}}{2}\right), \qquad L = \frac{1}{1+I}
+              \]
+            </div>
+
+            <p class="section-note">
+              Because the comparative likelihood only needs a GR-side chi-square rather
+              than the observation falling inside the 6.666–6.676 range, it exists for
+              every measurement, including the low-precision 19th and 20th century
+              experiments and values outside that range, which have no range-based
+              p-value. Range-based p-values tend to sit closer to
+              the middle of the 0–1 interval, since they don't depend on standard
+              deviations at all; comparative likelihoods can swing to much more
+              extreme values (very close to 0 or to 1) when one theory's
+              predicted uncertainty is far tighter than the other's. \(L = 0.5\)
+              means the measurement does not distinguish the two theories.</p>
+
+            <h4>Agreement within margins of error</h4>
+
+            <p class="section-note">
+              Each measurement card also states whether SPD, and for comparison
+              GR, agrees with the measurement <em>within margins of error</em>.
+              The margin includes the uncertainty of the prediction, not only
+              the measurement's own standard deviation: the measurement is
+              \(G_{\mathrm{obs}} \pm \sigma_{\mathrm{obs}}\), the prediction is
+              \(G_{\mathrm{pred}} \pm \sigma_{\mathrm{pred}}\), with
+              \(\sigma_{\mathrm{pred}} = 0.000228\) for every SPD prediction and
+              \(\pm 0.00015\) for GR, and the two agree when their ranges overlap:
+            </p>
+
+            <div class="formula-box small-formula mj">
+              \[
+                \left| G_{\mathrm{obs}} - G_{\mathrm{pred}} \right| \;\le\; \sigma_{\mathrm{obs}} + \sigma_{\mathrm{pred}}
+              \]
+            </div>
+
+            <p class="section-note">
+              Equivalently, divide the measurement range by the prediction
+              range: the two agree when 1 lies between the smallest ratio
+              \((G_{\mathrm{obs}} - \sigma_{\mathrm{obs}})/(G_{\mathrm{pred}} + \sigma_{\mathrm{pred}})\)
+              and the largest ratio
+              \((G_{\mathrm{obs}} + \sigma_{\mathrm{obs}})/(G_{\mathrm{pred}} - \sigma_{\mathrm{pred}})\).
+              Example: Schlamminger (2026-servo), copper–copper, measured
+              \(6.673642 \pm 0.00015\) against a prediction of 6.673985. The
+              gap, 0.000343, is larger than the measurement's own 0.00015, but
+              \((6.673642 + 0.00015)/(6.673985 + 0.000228) = 0.9999369\) and
+              \((6.673642 + 0.00015)/(6.673985 - 0.000228) = 1.0000052\) lie
+              on either side of 1, so SPD agrees within margins of error.
+            </p>
+
+            <h4>Combining the measurements</h4>
+
+            <p class="section-note">
+              The range-based p-values are real p-values, so they are combined with
+              Fisher's method, across whichever selected measurements carry one:
+            </p>
+
+            <div class="formula-box small-formula mj">
+              \[
+                \chi^2 = -2 \sum_{i=1}^{k} \ln(p_i)
+              \]
+            </div>
+
+            <p class="section-note">
+              where \(k\) is the number of measurements combined (not
+              necessarily the full selected count \(n\), since some
+              measurements fall outside the range/method each is defined over).
+              \(\chi^2\) is tested against a chi-square distribution with
+              \(2k\) degrees of freedom. Because those degrees of freedom are
+              always even, the combined p-value has an exact closed form
+              rather than needing a numerical approximation:
+            </p>
+
+            <div class="formula-box small-formula mj">
+              \[
+                p = e^{-\chi^2/2} \sum_{i=0}^{k-1} \frac{(\chi^2/2)^i}{i!}
+              \]
+            </div>
+
+            <p class="section-note" style="margin-bottom:0;">
+              The comparative likelihoods are not p-values, so they are not combined
+              with Fisher's method. Independent measurements multiply their likelihood
+              ratios, so the joint comparative likelihood of GR against SPD is:
+            </p>
+
+            <div class="formula-box small-formula mj">
+              \[
+                L_{\mathrm{tot}} = \frac{1}{1 + \prod_{i=1}^{n} I_i}, \qquad
+                \ln I_i = \frac{\chi^2_{\mathrm{GR},i} - \chi^2_{\mathrm{SPD},i}}{2}
+              \]
+            </div>
+
+            <p class="section-note" style="margin-bottom:0;">
+              The dashboard in Section 1 shows both results next to the rank-correlation
+              statistics: the Fisher-combined range-based p-value, and the joint
+              comparative likelihood \(L_{\mathrm{tot}}\) with its odds and the
+              product \(\prod I_i\). A \(\prod I_i\) below 1 means the selected
+              measurements together favour GR, and the dashboard then shows no advantage for SPD.</p>
+
+          
+      </div>
+    </section>
+
+    <!-- 3. DATA & SOURCES -->
+    <section class="section" id="sources">
+      <div class="section-head">
+        <span class="section-num">3</span>
+        <h2>Data &amp; sources</h2>
+      </div>
+
+      <div class="sources-grid">
+        <div class="source-card">
+          <h3>Primary source</h3>
+          <p class="citation">
+            Darmos, S. (2022–2026). <cite>Evidence for composition-dependent gravity
+            from Cavendish experiments</cite>.
+          </p>
+          <p>
+            Categories, entry order and material-pair labels follow the paper and its
+            data workbook exactly. Predicted values are derived from the
+            Armstrong (2003) Cu–Cu anchor.
+          </p>
+          <a class="btn-link" href="https://www.researchgate.net/profile/Sky-Darmos" target="_blank" rel="noopener noreferrer">Author profile</a>
+        </div>
+
+        <div class="source-card">
+          <h3>Reference value</h3>
+          <p>
+            The predecessor theory (Newtonian gravity / GR) is represented by the
+            CODATA-recommended value
+            \(G = 6.6743 \pm 0.00015\). SPD predictions carry
+            \(\sigma_{\mathrm{pred}} = \pm 0.000228\) for every composition.
+          </p>
+        </div>
+
+        <div class="source-card">
+          <h3>Dataset</h3>
+          <p>
+            The full list of measurements, with predicted and observed values,
+            standard deviations, categories and per-measurement p-values, is
+            available as JSON.
+          </p>
+          <a class="btn-link" href="data/g-value-meta-analysis-data.json" download>Download JSON</a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <p>G-value Meta-Analysis — interactive supplement to S. Darmos, <em>Evidence for composition-dependent gravity from Cavendish experiments</em>.</p>
+    <p>All statistics are computed in your browser from the dataset above; nothing is sent to a server.</p>
+  </footer>
+
+  <!-- Data is embedded as a script so the page also works when opened
+       directly from disk (no web server needed). -->
+  <script src="data/g-value-meta-analysis-data.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/selection.js"></script>
+  <script src="js/stats.js"></script>
+  <script src="js/format.js"></script>
+  <script src="js/chart.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/formula-fit.js"></script>
+</body>
+</html>
