@@ -70,22 +70,22 @@ const SETS = {
 };
 const EXPECTED = {
   "32 (default)": {
-    alleged:  { n: 32, spd: ["99.9849", 4], odds: "1 in 11,280,951", gr: ["99.9679", 4], within: [21, 13] },
+    alleged:  { n: 32, spd: ["99.9849", 4], odds: "1 in 11,280,951", gr: ["99.9679", 4], within: [21, 14] },
     reported: { n: 31, spd: ["99.9841", 4], odds: "1 in 2,218,072" },
     noDousse: { n: 30, spd: ["99.9838", 4], odds: "1 in 739,934" },
   },
   "39": {
-    alleged:  { n: 39, spd: ["99.9797", 4], odds: "1 in 3,874,682", gr: ["99.9605", 4], within: [27, 19] },
+    alleged:  { n: 39, spd: ["99.9797", 4], odds: "1 in 3,874,682", gr: ["99.9605", 4], within: [27, 20] },
     reported: { n: 39, spd: ["99.97753", 5], odds: "1 in 1,440,431" },
     noDousse: { n: 38, spd: ["99.97715", 5], odds: "1 in 934,003" },
   },
   "43 (39 + double conflicting)": {
-    alleged:  { n: 43, spd: ["99.9782", 4], odds: "1 in 460,656", gr: ["99.9629", 4], within: [27, 22] },
+    alleged:  { n: 43, spd: ["99.9782", 4], odds: "1 in 460,656", gr: ["99.9629", 4], within: [27, 23] },
     reported: { n: 43, spd: ["99.97616", 5], odds: "1 in 230,540", within: [27, 23] },
     noDousse: { n: 42, spd: ["99.97578", 5], odds: "1 in 130,597" },
   },
   "36 (32 + double conflicting)": {
-    alleged:  { n: 36, spd: ["99.9825", 4], odds: "1 in 549,872", within: [21, 16] },
+    alleged:  { n: 36, spd: ["99.9825", 4], odds: "1 in 549,872", within: [21, 17] },
     reported: { n: 35, spd: ["99.9817", 4], odds: "1 in 135,008" },
     noDousse: { n: 34, spd: ["99.9813", 4], odds: "1 in 43,788" },
   },
@@ -107,6 +107,12 @@ for (const [setName, modes] of Object.entries(EXPECTED)) {
     if (exp.within) check(tag + ": within margins (SPD, GR)", r.withinSPD === exp.within[0] && r.withinGR === exp.within[1], `got ${r.withinSPD}/${r.withinGR}`);
   }
 }
+
+/* The GR within-margins count judges alleged Pontikis rows on their reported reading. */
+check("grReading: alleged Pb–Pb (60) and Hg–Hg (61) map to Pb–brass (62) and Hg–brass (63)",
+  run("grReading(META_DATA.find(m => m.id === 60)).id") === 62 && run("grReading(META_DATA.find(m => m.id === 61)).id") === 63);
+check("grReading: every other measurement is its own reading",
+  run("META_DATA.filter(m => ![60, 61].includes(m.id)).every(m => grReading(m) === m)"));
 
 /* ── 3. Invariants of the selection ───────────────────────────────────── */
 calc.select();

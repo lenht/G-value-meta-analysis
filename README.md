@@ -36,7 +36,9 @@ No dependencies. The tests load the same scripts as the page (minus the DOM file
 and check the statistics on small hand-computed cases, then reproduce the paper's
 selections (32, 36, 39 and 43 measurements; alleged / reported / without Dousse):
 SPD and GR agreement, agreement within margins of error, and the odds of the
-tau-b+ test.
+tau-b+ test. In the within-margins count GR is always judged against the
+*reported* Pontikis (1971) reading (lead–brass, mercury–brass), also when the
+alleged lead–lead / mercury–mercury reading is selected.
 
 Open `index.html` directly in a browser — no server needed. MathJax and the
 web fonts (STIX Two Text, Source Sans 3, IBM Plex Mono) load from CDNs, so an

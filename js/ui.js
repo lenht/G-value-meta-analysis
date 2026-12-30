@@ -37,7 +37,7 @@ function showRankTest(s) {
 // Average agreement (mean of min/max × 100 against SPD and against CODATA 6.6743)
 // and the number of measurements agreeing within their margins of error.
 function showAgreement(data) {
-  const a = agreementSummary(data);
+  const a = agreementSummary(data, grReading);
   if (a === null) {
     ["s-avg-spd", "s-avg-gr", "s-within-spd", "s-within-gr"].forEach(id => setText(id, DASH));
     return;
@@ -185,7 +185,9 @@ function yesNoSpan(ok) {
 // The expandable detail block of one card.
 function cardDetailHtml(m, isOpen) {
   const withinSPD = agreesWithinErrors(m.ob, m.sd, m.pr, SPD_SIGMA_PRED);
-  const withinGR  = agreesWithinErrors(m.ob, m.sd, GR_VALUE, GR_SIGMA_PRED);
+  const gr        = grReading(m);
+  const withinGR  = agreesWithinErrors(gr.ob, gr.sd, GR_VALUE, GR_SIGMA_PRED);
+  const grNote    = gr === m ? "" : ` <em>(judged on the reported reading, ${gr.pair}: ${formatObserved(gr)} ± ${gr.sd})</em>`;
   const acc       = formatAccuracy(agreementPercent(m.ob, m.pr));
 
   return `
@@ -199,7 +201,7 @@ function cardDetailHtml(m, isOpen) {
           <strong>SPD agrees within margins of error:</strong>
             ${yesNoSpan(withinSPD)}<br>
           <strong>GR agrees within margins of error:</strong>
-            ${yesNoSpan(withinGR)}<br>
+            ${yesNoSpan(withinGR)}${grNote}<br>
           <strong>Range-based p-value:</strong> ${m.pAgr !== undefined ? formatP(m.pAgr) : "not available (outside 6.666–6.676 null range, or not yet computed)"}<br>
           <strong>Comparative likelihood (GR vs. SPD):</strong> ${m.pComp !== undefined ? formatP(m.pComp) : "not available (not yet computed)"}${m.note ? `<br><strong>Note:</strong> ${m.note}` : ""}
         </div>`;

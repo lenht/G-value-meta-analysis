@@ -119,6 +119,16 @@ const SPECULATIVE_GROUPS = {
 };
 const SPECULATIVE_DEFAULT_MODE = "alleged";
 
+/* The two readings pair up in order: alleged Pb–Pb ↔ reported Pb–brass,
+   alleged Hg–Hg ↔ reported Hg–brass. For the count "GR agrees within
+   margins of error", GR is always judged against the REPORTED reading
+   (what was actually published, with its own standard deviation),
+   whichever composition the switch is on. The average percent
+   agreement in value is the same for both readings and is unaffected. */
+const REPORTED_READING_OF = Object.fromEntries(
+  SPECULATIVE_GROUPS.alleged.ids.map((id, i) => [id, SPECULATIVE_GROUPS.reported.ids[i]])
+);
+
 const FILTERS = [
   { key: "bigsd",       label: "SD ≥ 0.01",                        fn: m => m.sd >= 0.01 },
   { key: "outofrange",  label: "Outside 6.666 – 6.676",            fn: m => m.ob < 6.666 || m.ob > 6.676 },

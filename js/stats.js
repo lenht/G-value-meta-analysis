@@ -64,9 +64,8 @@ function agreesWithinErrors(ob, sd, pred, sigmaPred) {
    algebraically. The dashboard's "Concordant" count is this C + Txy.
    This keeps the denominator large enough that perfect agreement can
    never push tau_b+ above 1. In the default selection (SD ≥ 0.01
-   filter on) no pair is affected. With the SD filter off, two joint
-   ties appear: De Boer (1987) & Lamporesi (2008), and Goldblum
-   (1987) & Ritter (1990).
+   filter on) no pair is affected. With the SD filter off (as in the paper's 39 and 43
+   selections), one joint tie appears: Goldblum (1987) & Ritter (1990).
 
    Method (from Sky Darmos):
    ─────────────────────────
@@ -332,17 +331,22 @@ const meanOver = (data, f) => data.reduce((sum, m) => sum + f(m), 0) / data.leng
 
 /* Average percent agreement of the selection with SPD and with GR (CODATA),
    and how many measurements agree within their margins of error.
+   grReadingOf(m) says which measurement GR is judged against in that count
+   (the reported reading of an alleged Pontikis entry; see grReading()).
    Null for an empty selection. */
-function agreementSummary(data) {
+function agreementSummary(data, grReadingOf = m => m) {
   const n = data.length;
   if (n === 0) return null;
-  const countWithin = (predOf, sigmaPred) =>
-    data.filter(m => agreesWithinErrors(m.ob, m.sd, predOf(m), sigmaPred)).length;
+  const withinSPD = data.filter(m => agreesWithinErrors(m.ob, m.sd, m.pr, SPD_SIGMA_PRED)).length;
+  const withinGR  = data.filter(m => {
+    const r = grReadingOf(m);
+    return agreesWithinErrors(r.ob, r.sd, GR_VALUE, GR_SIGMA_PRED);
+  }).length;
   return {
     n,
-    avgSPD:    meanOver(data, m => agreementPercent(m.pr, m.ob)),
-    avgGR:     meanOver(data, m => agreementPercent(GR_VALUE, m.ob)),
-    withinSPD: countWithin(m => m.pr, SPD_SIGMA_PRED),
-    withinGR:  countWithin(() => GR_VALUE, GR_SIGMA_PRED),
+    avgSPD: meanOver(data, m => agreementPercent(m.pr, m.ob)),
+    avgGR:  meanOver(data, m => agreementPercent(GR_VALUE, m.ob)),
+    withinSPD,
+    withinGR,
   };
 }

@@ -16,6 +16,13 @@ function isSpeculativeLocked(m) {
   return !SPECULATIVE_GROUPS[speculativeMode].ids.includes(m.id);
 }
 
+// The measurement that GR is judged against in the within-margins check:
+// for an alleged Pontikis entry its reported counterpart, otherwise m itself.
+function grReading(m) {
+  const id = REPORTED_READING_OF[m.id];
+  return id === undefined ? m : META_DATA.find(x => x.id === id) || m;
+}
+
 function setSpeculativeMode(mode) {
   if (!SPECULATIVE_GROUPS[mode]) return;
   speculativeMode = mode;

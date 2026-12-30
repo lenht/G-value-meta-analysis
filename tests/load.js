@@ -42,7 +42,7 @@ function loadCalculator() {
       return JSON.parse(run(`(() => {
         const data = getActiveData();
         const s = kendallTauB(data);
-        const a = agreementSummary(data);
+        const a = agreementSummary(data, grReading);
         const j = jointComparativeLikelihood(data);
         const f = fisherCombinedP(data, "pAgr");
         return JSON.stringify({

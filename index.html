@@ -279,10 +279,10 @@
               direction and is the most flattering value available. It
               therefore sits between the two: slightly more favourable than
               plugging \(\tau_b^+\) into the formula directly, and
-              noticeably less favourable than the maximum. For the paper's 19
-              measurements, for example, \(z\) is 4.12 using
-              \(\tau_b^+\) directly, 4.16 using \(\tau_a^{\text{next}}\),
-              and 4.30 using the maximum. When there are no exclusive ties
+              noticeably less favourable than the maximum. For the default selection of 32
+measurements, for example, \(z\) is 5.20 using
+              \(\tau_b^+\) directly, 5.22 using \(\tau_a^{\text{next}}\),
+              and 5.61 using the maximum. When there are no exclusive ties
               (\(T=0\)), \(\tau_a^{\text{next}} = \tau_b^+\) and this
               reduces to the direct formula. The page shows both values side
               by side ("τ-b+: … / τ-a: …") whenever they differ, so the
@@ -342,8 +342,8 @@
               \(1/p\), rounded to the nearest whole number; odds above
               \(10^{15}\) are shown in scientific notation, because a
               double-precision number cannot carry more digits than that.
-              P-values are displayed in scientific notation to three
-              significant digits however small they are. Only a value too small
+              P-values below 0.001 are displayed in scientific notation to three
+              significant digits however small they are, and larger ones with six decimals. Only a value too small
               for a computer to store, below about \(10^{-300}\), is shown as
               "&lt; 10<sup>−300</sup>".
             </p>
@@ -371,10 +371,10 @@
                  not as an uninformative pair. Keeping \(T_{XY}\) out of \(T_X\)
                  and \(T_Y\) (rather than also inflating them) keeps the
                  denominator large enough that perfect agreement can never push
-                 \(\tau_b^+\) above 1. This affects no pair in the default selection. When the SD ≥ 0.01 filter is turned off, two joint-tied pairs appear: De Boer (1987) &amp; Lamporesi (2008), and Goldblum (1987) &amp; Ritter (1990).</p>
+                 \(\tau_b^+\) above 1. This affects no pair in the default selection. When the SD ≥ 0.01 filter is turned off, as in the paper's 39- and 43-measurement selections, one joint-tied pair appears: Goldblum (1987) &amp; Ritter (1990).</p>
               <p><strong>Standard \(\tau_b\) for comparison:</strong> the
                  dashboard also shows standard \(\tau_b\), with the joint ties
-                 dropped, and its own \(z\)-score and p-value. The p-value
+                 dropped, and its own \(z\)-score, p-value and odds. The p-value
                  follows the same "next higher \(\tau_a\)" procedure as above,
                  except that the joint-tied pairs count as ambiguous too
                  (\(T = T_X + T_Y + T_{XY}\)).</p>
@@ -496,9 +496,19 @@
               Example: Schlamminger (2026-servo), copper–copper, measured
               \(6.673642 \pm 0.00015\) against a prediction of 6.673985. The
               gap, 0.000343, is larger than the measurement's own 0.00015, but
-              \((6.673642 + 0.00015)/(6.673985 + 0.000228) = 0.9999369\) and
+              \((6.673642 - 0.00015)/(6.673985 + 0.000228) = 0.9998920\) and
               \((6.673642 + 0.00015)/(6.673985 - 0.000228) = 1.0000052\) lie
               on either side of 1, so SPD agrees within margins of error.
+            </p>
+
+            <p class="section-note">
+              One exception concerns GR and the two mutually exclusive readings
+              of Pontikis (1971). The count of measurements for which GR agrees
+              within margins of error always uses the <em>reported</em> reading
+              (lead–brass, mercury–brass, with the standard deviations as
+              published), also while the alleged lead–lead and mercury–mercury
+              readings are selected. The SPD count and the average agreement in
+              value use the reading that is selected.
             </p>
 
             <h4>Combining the measurements</h4>
