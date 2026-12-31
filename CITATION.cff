@@ -2,14 +2,12 @@ cff-version: 1.2.0
 message: "If you use this calculator or its dataset, please cite it as below."
 title: "G-value meta-analysis: interactive calculator and dataset"
 type: software
-version: 1.0.0
+version: 1.0.1
 date-released: 2026-12-31
 authors:
   - family-names: Darmos
     given-names: Sky
-license:
-  - MIT
-  - CC-BY-4.0
+license: MIT
 repository-code: "https://github.com/lenht/G-value-meta-analysis"
 url: "https://lenht.github.io/G-value-meta-analysis/"
 abstract: >-
