@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this calculator or its dataset, please cite it as below."
+title: "G-value meta-analysis: interactive calculator and dataset"
+type: software
+version: 1.0.0
+date-released: 2026-12-31
+authors:
+  - family-names: Darmos
+    given-names: Sky
+license:
+  - MIT
+  - CC-BY-4.0
+repository-code: "https://github.com/lenht/G-value-meta-analysis"
+url: "https://lenht.github.io/G-value-meta-analysis/"
+abstract: >-
+  Interactive meta-analysis of Cavendish-type measurements of the
+  gravitational constant G, testing the ranking predicted by
+  composition-dependent gravity (SPD) against a single value (GR, CODATA).
+  Companion to "Evidence for composition-dependent gravity from Cavendish
+  experiments".
+keywords:
+  - gravitational constant
+  - Cavendish experiment
+  - meta-analysis
+  - composition-dependent gravity

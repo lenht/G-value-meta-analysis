@@ -65,3 +65,9 @@ python3 -c "import json;d=json.load(open('g-value-meta-analysis-data.json'));ope
 | Driftwood — quiet labels | `#8B7D6B` |
 | Ink (derived) — body text | `#22313C` |
 | Clay (derived) — observed values in the chart | `#A65E2E` |
+
+## Licence
+
+Code (`index.html`, `css/`, `js/`, `tests/`): MIT, see `LICENSE`.
+Dataset (`data/`): CC BY 4.0, see `data/LICENSE.md`.
+To cite, see `CITATION.cff`.
